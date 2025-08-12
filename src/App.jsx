@@ -1,12 +1,16 @@
-import Card from "./Components/Card";
-
 const App = () => {
   return (
-    <div className="card-container">
-      <Card title={"Avatar"}></Card>
-      <Card title={"The Lion king"}></Card>
-      <Card title={"Star Wars"}></Card>
-    </div>
+    <main>
+      <div className="pattern" />
+      <div className="wrapper">
+        <header>
+          <h1>
+            Find <span className="text-gradient">Movies</span> You Will Enjoy
+            Witout The Hassle
+          </h1>
+        </header>
+      </div>
+    </main>
   );
 };
 
