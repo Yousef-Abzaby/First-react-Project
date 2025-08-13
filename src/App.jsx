@@ -3,6 +3,7 @@ import { useDebounce } from "@uidotdev/usehooks";
 import Search from "./Components/Search";
 import Spinner from "./Components/Spinner";
 import MovieCard from "./Components/MovieCard";
+import { getTrendingmovies, updateSearchCount } from "./Appwrite";
 
 const API_BASE_URL = "https://api.themoviedb.org/3";
 
@@ -21,6 +22,7 @@ const App = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [trendingMovies, setTrendingMovies] = useState([]);
   const debouncedSearchTerm = useDebounce(searchTerm, 500, [searchTerm]);
 
   const fetchMovies = async (query = "") => {
@@ -45,6 +47,10 @@ const App = () => {
       }
 
       setMovieList(data.results || []);
+
+      if (query && data.results.length > 0) {
+        await updateSearchCount(query, data.results[0]);
+      }
     } catch (e) {
       console.error(`Error fetching Movies: ${e}`);
       setErrorMessage("Error fetcing movies. Please try again later.");
@@ -52,9 +58,23 @@ const App = () => {
       setIsLoading(false);
     }
   };
+
+  const loadTrendingMovies = async () => {
+    try {
+      const movies = await getTrendingmovies();
+      setTrendingMovies(movies);
+    } catch (error) {
+      console.error(`Errror fetching trending movies: ${error}`);
+    }
+  };
+
   useEffect(() => {
     fetchMovies(debouncedSearchTerm);
   }, [debouncedSearchTerm]);
+
+  useEffect(() => {
+    loadTrendingMovies();
+  }, []);
 
   return (
     <main>
@@ -73,8 +93,21 @@ const App = () => {
           ></Search>
         </header>
 
+        {trendingMovies.length > 0 && (
+          <section className="trending">
+            <h2>Trending Movies</h2>
+            <ul>
+              {trendingMovies.map((movie, index) => (
+                <li key={movie.$id}>
+                  <p>{index + 1}</p>
+                  <img src={movie.poster_url} alt={movie.title} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section className="all-movies">
-          <h2 className="mt-[40px]">All Movies</h2>
+          <h2>All Movies</h2>
 
           {isLoading ? (
             <p className="text-white">
